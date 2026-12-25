@@ -36,20 +36,11 @@
     "native": true
   },
   {
-    "id": "linkedin",
-    "language": "en",
-    "title": "LinkedIn QR",
-    "description": "Scan to open the owner's profile.",
-    "time": 14.5,
-    "image": "en-removed.png",
-    "native": true
-  },
-  {
     "id": "nfc",
     "language": "en",
     "title": "NFC profile",
-    "description": "A tap opens the same public profile.",
-    "time": 15.5,
+    "description": "A tap opens the configured profile link.",
+    "time": 14.5,
     "image": "en-nfc.png",
     "native": true
   },
@@ -148,7 +139,7 @@
     "language": "en",
     "title": "Radio",
     "description": "Singapore and Malaysian stations in your pocket.",
-    "time": 16.5,
+    "time": 15.5,
     "image": "en-radio.png",
     "native": true
   },
@@ -157,7 +148,7 @@
     "language": "en",
     "title": "Weather",
     "description": "Outdoor conditions for your chosen city.",
-    "time": 17.5,
+    "time": 16.5,
     "image": "en-weather.png",
     "native": true
   },
@@ -166,7 +157,7 @@
     "language": "en",
     "title": "Volume",
     "description": "Adjust the speaker with the three buttons.",
-    "time": 18.5,
+    "time": 17.5,
     "image": "en-volume.png",
     "native": true
   },
@@ -175,7 +166,7 @@
     "language": "en",
     "title": "Settings",
     "description": "Everyday preferences, together at the end.",
-    "time": 19.5,
+    "time": 18.5,
     "image": "en-settings.png",
     "native": true
   },
@@ -184,7 +175,7 @@
     "language": "en",
     "title": "Wi-Fi setup",
     "description": "Connect through the phone setup page.",
-    "time": 20.5,
+    "time": 19.5,
     "image": "en-wifi.png",
     "native": true
   },
@@ -193,7 +184,7 @@
     "language": "en",
     "title": "Appearance",
     "description": "Choose the display style that suits you.",
-    "time": 21.5,
+    "time": 20.5,
     "image": "en-appearance.png",
     "native": true
   },
@@ -202,7 +193,7 @@
     "language": "en",
     "title": "Brightness",
     "description": "Set a comfortable screen brightness.",
-    "time": 22.5,
+    "time": 21.5,
     "image": "en-brightness.png",
     "native": true
   },
@@ -211,7 +202,7 @@
     "language": "en",
     "title": "Language",
     "description": "Chinese stays Chinese. English stays English.",
-    "time": 23.5,
+    "time": 22.5,
     "image": "en-language.png",
     "native": true
   },
@@ -220,7 +211,7 @@
     "language": "zh",
     "title": "首页",
     "description": "天气、空气质量与每日信息。",
-    "time": 24.5,
+    "time": 23.5,
     "image": "zh-home.png",
     "native": true
   },
@@ -229,7 +220,7 @@
     "language": "zh",
     "title": "应用目录",
     "description": "常用工具集中显示，设置始终位于最后。",
-    "time": 25.5,
+    "time": 24.5,
     "image": "zh-menu.png",
     "native": true
   },
@@ -238,7 +229,7 @@
     "language": "zh",
     "title": "Codex 额度 · 演示",
     "description": "剩余额度示例，不含真实账号数据。",
-    "time": 36.5,
+    "time": 35.5,
     "image": "zh-usage.png",
     "native": true
   },
@@ -247,25 +238,16 @@
     "language": "zh",
     "title": "个人名片",
     "description": "你的插画头像，联系资料保持隐藏。",
-    "time": 37.5,
+    "time": 36.5,
     "image": "zh-profile.png",
-    "native": true
-  },
-  {
-    "id": "linkedin",
-    "language": "zh",
-    "title": "领英二维码",
-    "description": "扫码打开 所有者的主页。",
-    "time": 38.5,
-    "image": "zh-removed.png",
     "native": true
   },
   {
     "id": "nfc",
     "language": "zh",
     "title": "近场名片",
-    "description": "碰一碰打开同一个公开主页。",
-    "time": 39.5,
+    "description": "碰一碰打开已配置的名片链接。",
+    "time": 37.5,
     "image": "zh-nfc.png",
     "native": true
   },
@@ -274,7 +256,7 @@
     "language": "zh",
     "title": "巴士到站",
     "description": "查看站点及接下来的三次到站时间。",
-    "time": 26.5,
+    "time": 25.5,
     "image": "zh-bus.png",
     "native": true
   },
@@ -283,7 +265,7 @@
     "language": "zh",
     "title": "列车警报",
     "description": "出行前查看列车服务通知。",
-    "time": 27.5,
+    "time": 26.5,
     "image": "zh-train.png",
     "native": true
   },
@@ -292,7 +274,7 @@
     "language": "zh",
     "title": "交通灯 · 等候",
     "description": "行人过路：红灯等候阶段。",
-    "time": 28.5,
+    "time": 27.5,
     "image": "zh-traffic-red.png",
     "native": false
   },
@@ -301,7 +283,7 @@
     "language": "zh",
     "title": "交通灯 · 通行",
     "description": "绿灯通行与倒计时。",
-    "time": 29.5,
+    "time": 28.5,
     "image": "zh-traffic-green.png",
     "native": false
   },
@@ -310,7 +292,7 @@
     "language": "zh",
     "title": "导航",
     "description": "由手机提供路线与下一个转向。",
-    "time": 30.5,
+    "time": 29.5,
     "image": "zh-navigation.png",
     "native": true
   },
@@ -319,7 +301,7 @@
     "language": "zh",
     "title": "Spotify 遥控",
     "description": "控制播放，音乐仍由原播放器播放。",
-    "time": 31.5,
+    "time": 30.5,
     "image": "zh-spotify.png",
     "native": true
   },
@@ -328,7 +310,7 @@
     "language": "zh",
     "title": "书架",
     "description": "选择图书，从已保存的位置继续。",
-    "time": 32.5,
+    "time": 31.5,
     "image": "zh-bookshelf.png",
     "native": true
   },
@@ -337,7 +319,7 @@
     "language": "zh",
     "title": "阅读",
     "description": "随时阅读一页文字，享受片刻宁静。",
-    "time": 33.5,
+    "time": 32.5,
     "image": "zh-books.png",
     "native": true
   },
@@ -346,7 +328,7 @@
     "language": "zh",
     "title": "Hermes 助手",
     "description": "通过手机提问，在设备阅读回复。",
-    "time": 34.5,
+    "time": 33.5,
     "image": "zh-hermes.png",
     "native": true
   },
@@ -355,7 +337,7 @@
     "language": "zh",
     "title": "Muse 手机伴侣",
     "description": "保护隐私的连接，不展示设备标识。",
-    "time": 35.5,
+    "time": 34.5,
     "image": "zh-muse.png",
     "native": true
   },
@@ -364,7 +346,7 @@
     "language": "zh",
     "title": "广播",
     "description": "随身收听新加坡与马来西亚电台。",
-    "time": 40.5,
+    "time": 38.5,
     "image": "zh-radio.png",
     "native": true
   },
@@ -373,7 +355,7 @@
     "language": "zh",
     "title": "天气",
     "description": "查看所选城市的室外天气。",
-    "time": 41.5,
+    "time": 39.5,
     "image": "zh-weather.png",
     "native": true
   },
@@ -382,7 +364,7 @@
     "language": "zh",
     "title": "音量",
     "description": "通过设备按键调整扬声器音量。",
-    "time": 42.5,
+    "time": 40.5,
     "image": "zh-volume.png",
     "native": true
   },
@@ -391,7 +373,7 @@
     "language": "zh",
     "title": "设置",
     "description": "日常偏好设置集中放在最后。",
-    "time": 43.5,
+    "time": 41.5,
     "image": "zh-settings.png",
     "native": true
   },
@@ -400,7 +382,7 @@
     "language": "zh",
     "title": "无线网络设置",
     "description": "通过手机设置页面连接网络。",
-    "time": 44.5,
+    "time": 42.5,
     "image": "zh-wifi.png",
     "native": true
   },
@@ -409,7 +391,7 @@
     "language": "zh",
     "title": "外观",
     "description": "选择适合自己的显示风格。",
-    "time": 45.5,
+    "time": 43.5,
     "image": "zh-appearance.png",
     "native": true
   },
@@ -418,7 +400,7 @@
     "language": "zh",
     "title": "亮度",
     "description": "设置舒适的屏幕亮度。",
-    "time": 46.5,
+    "time": 44.5,
     "image": "zh-brightness.png",
     "native": true
   },
@@ -427,7 +409,7 @@
     "language": "zh",
     "title": "语言",
     "description": "中文界面全中文，英文界面全英文。",
-    "time": 47.5,
+    "time": 45.5,
     "image": "zh-language.png",
     "native": true
   }
