@@ -2,7 +2,7 @@
 
 # Passport screen gallery
 
-The [gallery](index.html) keeps the existing cover first, then shows 24 views in
+The [gallery](index.html) keeps the existing cover first, then shows 23 views in
 each language. Swipe left, drag or use the buttons/keyboard to reveal the next
 image. Select an image to enlarge it. English and Chinese use separate exports.
 The root README includes a GitHub-compatible horizontal image table; the linked
@@ -10,7 +10,7 @@ The root README includes a GitHub-compatible horizontal image table; the linked
 
 ## Source and reproduction
 
-- `images/`: 48 final 1080 × 1440 PNG stills exported by HyperFrames 0.8.185.
+- `images/`: 46 final 1080 × 1440 PNG stills exported by HyperFrames 0.8.185.
 - `screens.json`: view names, language, snapshot times and final filenames.
 - `hyperframes/`: editable composition, with one sub-composition per still.
 - `hyperframes/assets/screens/`: frozen 240 × 320 LVGL renders with synthetic
@@ -43,10 +43,9 @@ branch; it does not imply those firmware branches have been merged.
 
 ## Public content boundary
 
-The only QR payload is the explicitly authorized public profile:
-`https://example.invalid/removed-profile`. Both final QR exports were decoded and
-matched to that exact URL. There are no phone numbers, WeChat/WhatsApp QRs,
-gadget identifiers, AI provider/account details, private tokens or live profiles.
+No contact QR code or profile link is included. There are no phone numbers,
+LinkedIn/WeChat/WhatsApp QRs, gadget identifiers, AI provider/account details,
+private tokens or live profiles.
 Home and Profile contain the authorized illustrated portrait. Account views
 use generic demo content. No device or account was queried.
 
@@ -56,15 +55,10 @@ part of the gallery or its GitHub Pages deployment.
 
 ## Publication checks
 
-The GitHub Pages homepage returns HTTP 200. All 48 deployed PNGs were fetched
-and matched byte for byte to the reviewed local exports. A scan of every final
-image found only the two authorized LinkedIn QRs, both with the exact approved
-URL. HyperFrames passed with zero lint/layout/contrast findings. Android Chrome,
-iPhone WebKit and desktop checks covered the cover-first order, next/previous,
-left drag, all 25 slides per language, full-size viewing, keyboard controls and
-language switching. Repository checks pass. This is a media/documentation update;
-no firmware was changed or flashed.
+The carousel shows the cover plus 23 views in each language (24 slides per
+language). No final image contains a contact QR code. This is a
+media/documentation update; no firmware was changed or flashed.
 
 A persistent scrollbar below the images supports phone and desktop browsing.
 
-Gallery order: cover, Home, Menu, demo Codex balance, Profile card, LinkedIn QR, NFC profile, then the remaining screens. Codex values are synthetic examples, never account readings.
+Gallery order: cover, Home, Menu, demo Codex balance, Profile card, NFC profile, then the remaining screens. Codex values are synthetic examples, never account readings.
