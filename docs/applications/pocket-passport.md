@@ -24,6 +24,7 @@ over the reference app's closed whole-device firmware.
 | Muse | Official Muse AI / Muse Passport integration is in progress; no working Bluetooth chat is claimed |
 | Radio | Up/Down: station; OK: play/pause; hold Up/Down: volume with live percentage; hold OK stops and exits |
 | Weather | Singapore/Malaysia city weather; OK: refresh |
+| Battery | Local CW2017 fuel gauge: percentage, cell voltage and level bar; OK: refresh; no network needed |
 | Settings | Shows IP and random per-boot setup code; Up/Down selects a supplied Wi-Fi preset, OK saves/connects; hold Down opens Wi-Fi setup; hold Up changes language |
 
 Hold OK returns from any application to the directory. The radio worker owns

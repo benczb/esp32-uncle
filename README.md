@@ -71,6 +71,7 @@ https://github.com/user-attachments/assets/257cc789-d551-45c1-ab0a-f0e6ade3930a
 | 🧭 Navigation | Komoot phone directions over BLE; available on the [navigation / music / books branch](https://github.com/benczb/esp32-uncle/tree/feature/navigation-spotify-books) |
 | 🎵 Spotify remote | Playback status, previous/next and play/pause through the computer companion; feature branch |
 | 📖 Books | TXT/EPUB upload from your phone, bookshelf selection and saved reading position; feature branch |
+| 🔋 Battery | On-device CW2017 fuel gauge: percentage, cell voltage and a level bar; OK refreshes the reading |
 | ⚙️ Settings | Chinese / English, profile QR, photo, Wi-Fi, city, PSI region and bus favourites |
 
 

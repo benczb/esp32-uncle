@@ -46,6 +46,10 @@ unsigned passport_audio_volume_percent(void);
 extern int passport_psi_value;
 extern char passport_haze_status[80], passport_haze_meta[96];
 
+/* Battery tool readings owned by the main loop: 0..100 percent and cell mV,
+ * -1 while the CW2017 gauge has not answered yet. */
+extern int passport_battery_soc_value, passport_battery_mv_value;
+
 #define PASSPORT_MAX_BUS_STOPS 10
 typedef struct {char code[6],name[73];} passport_bus_stop_t;
 typedef struct {char service[16],destination[80],eta[64];} passport_bus_row_t;

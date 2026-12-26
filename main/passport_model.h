@@ -2,12 +2,12 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#define PASSPORT_APP_COUNT 12
+#define PASSPORT_APP_COUNT 13
 #define PASSPORT_AVATAR_W 80
 #define PASSPORT_AVATAR_H 112
 #define PASSPORT_AVATAR_BYTES (PASSPORT_AVATAR_W * PASSPORT_AVATAR_H * 2)
 typedef enum { PAGE_HOME, PAGE_APPS, PAGE_CARD, PAGE_ATHENA, PAGE_HERMES,
- PAGE_MUSE, PAGE_RADIO, PAGE_WEATHER, PAGE_BUS, PAGE_SETTINGS, PAGE_TRAIN, PAGE_APPEARANCE, PAGE_PREFERENCES, PAGE_BRIGHTNESS, PAGE_LANGUAGE, PAGE_NAVIGATION, PAGE_SPOTIFY, PAGE_READER } passport_page_t;
+ PAGE_MUSE, PAGE_RADIO, PAGE_WEATHER, PAGE_BUS, PAGE_SETTINGS, PAGE_TRAIN, PAGE_APPEARANCE, PAGE_PREFERENCES, PAGE_BRIGHTNESS, PAGE_LANGUAGE, PAGE_NAVIGATION, PAGE_SPOTIFY, PAGE_READER, PAGE_BATTERY } passport_page_t;
 typedef struct { passport_page_t page; unsigned selected; unsigned station;
  bool playing; bool volume_mode; unsigned reply_page; unsigned bus_stop; unsigned wifi_profile; } passport_model_t;
 /* key: 0 up, 1 down, 2 OK; hold: long-press, not release. */
@@ -43,6 +43,10 @@ bool passport_valid_lta_key(const char *key);
 
 /* Assistant volume panel: returns true when the panel consumed the key. */
 bool passport_assistant_volume_key(passport_model_t *model,unsigned key,bool hold,int *delta);
+
+/* Battery tool: level bar segments filled out of `units`; an unavailable
+ * reading (-1) fills nothing and an over-range value is clamped to 100. */
+unsigned passport_battery_fill(int soc,unsigned units);
 
 /* Profile card views cycle: 0 profile, 1 QR code, 2 NFC tap hint. */
 #define PASSPORT_CARD_VIEWS 3

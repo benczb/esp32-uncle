@@ -40,7 +40,7 @@ int main(void) {
  /* Both boundaries wrap, and each item remains selectable after wrapping. */
  passport_navigate(&m,0,false);assert(m.selected==PASSPORT_APP_COUNT-1);
  passport_navigate(&m,1,false);assert(m.selected==0);
- const passport_page_t expected[]={PAGE_BUS,PAGE_TRAIN,PAGE_ATHENA,PAGE_HERMES,PAGE_MUSE,PAGE_CARD,PAGE_RADIO,PAGE_WEATHER,PAGE_NAVIGATION,PAGE_SPOTIFY,PAGE_READER,PAGE_PREFERENCES};
+ const passport_page_t expected[]={PAGE_BUS,PAGE_TRAIN,PAGE_ATHENA,PAGE_HERMES,PAGE_MUSE,PAGE_CARD,PAGE_RADIO,PAGE_WEATHER,PAGE_NAVIGATION,PAGE_SPOTIFY,PAGE_READER,PAGE_BATTERY,PAGE_PREFERENCES};
  for(unsigned i=0;i<3*PASSPORT_APP_COUNT;i++){
   assert(m.selected==i%PASSPORT_APP_COUNT);
   passport_navigate(&m,2,false);assert(m.page==expected[i%PASSPORT_APP_COUNT]);
@@ -113,6 +113,20 @@ int main(void) {
  assert(!passport_screensaver_poll(&saver,4000000,false));
  assert(!saver.asleep);
  assert(passport_screensaver_poll(&saver,4000000+PASSPORT_SCREENSAVER_IDLE_US,false));
+ /* Battery tool: bar units clamp, unavailable readings fill nothing and
+  * Up/Down/OK never move the local gauge off its single view. */
+ assert(passport_battery_fill(86,10)==8);
+ assert(passport_battery_fill(0,10)==0);
+ assert(passport_battery_fill(100,10)==10);
+ assert(passport_battery_fill(150,10)==10);
+ assert(passport_battery_fill(-1,10)==0);
+ assert(passport_battery_fill(86,0)==0);
+ assert(passport_app_page(PASSPORT_APP_COUNT-2)==PAGE_BATTERY);
+ passport_model_t battery={.page=PAGE_BATTERY,.reply_page=3};
+ passport_navigate(&battery,0,false);assert(battery.page==PAGE_BATTERY && battery.reply_page==3);
+ passport_navigate(&battery,1,false);assert(battery.page==PAGE_BATTERY && battery.reply_page==3);
+ passport_navigate(&battery,2,false);assert(battery.page==PAGE_BATTERY && battery.reply_page==3);
+ passport_navigate(&battery,2,true);assert(battery.page==PAGE_APPS);
  assert(passport_wifi_should_retry(1,1000,30000));
  assert(passport_wifi_should_retry(2,29999,30000));
  assert(!passport_wifi_should_retry(3,1000,30000));

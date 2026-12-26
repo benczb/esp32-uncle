@@ -71,6 +71,7 @@ https://github.com/user-attachments/assets/257cc789-d551-45c1-ab0a-f0e6ade3930a
 | 🧭 导航 | 通过手机 Komoot 蓝牙提供路线，位于[导航 / 音乐 / 图书功能分支](https://github.com/benczb/esp32-uncle/tree/feature/navigation-spotify-books) |
 | 🎵 Spotify 遥控 | 通过电脑桥接服务查看播放状态、切换曲目与播放/暂停；位于功能分支 |
 | 📖 图书 | 手机上传 TXT/EPUB，选择书架图书并保存阅读位置；位于功能分支 |
+| 🔋 电量 | 机内 CW2017 电量计：剩余百分比、电池电压与电量条；按确定刷新读数 |
 | ⚙️ 设置 | 中英文、名片二维码、资料、照片、Wi-Fi、城市、PSI 区域与站点 |
 
 首页标题显示本地星期与 24 小时时间，例如 **MON 12:55**，每分钟更新。

@@ -40,6 +40,7 @@ unsigned passport_train_alerts=1;
 bool passport_train_known=true,passport_train_stale=false;
 char passport_bus_title[96]="82009 · Eunos Int",passport_bus_meta[96]="1/3 · 15:55";
 int passport_psi_value=184;
+int passport_battery_mv_value=4020;
 char passport_haze_status[80]="不健康",passport_haze_meta[96]="NEA 中区 15:00";
 const char *passport_reply_peek(unsigned a){return a<2?fixture_reply[a]:NULL;}
 static unsigned fixture_profiles=2;
@@ -78,7 +79,7 @@ int main(int argc,char **argv) {
  strcpy(passport_network_status,language?"Wi-Fi connected\nSetup code 123456":"已连接 Wi-Fi\n设置码 123456");
  strcpy(passport_athena,language?"Codex #1\n5h left 75%\nReset 1h 0m\n\n7d left 50%\nReset 24h 0m\fClaude\nNot connected / unavailable\f":"Codex #1\n5h 剩余 75%\n重置 1h 0m\n\n7d 剩余 50%\n重置 24h 0m\fClaude\n未连接或不可用\f");
  strcpy(passport_weather,language?"28.9°C\nCloudy\nRH 69%\nWind 15 km/h":"28.9°C\n多云\n湿度 69%\n风 15 km/h");
- for(unsigned theme=0;theme<3;theme++)for(int page=0;page<=PAGE_READER;page++){
+ for(unsigned theme=0;theme<3;theme++)for(int page=0;page<=PAGE_BATTERY;page++){
  passport_config.theme=theme;model.page=page;model.reply_page=page==PAGE_BRIGHTNESS?70:0;passport_ui_render(&model,86);lv_refr_now(d);
  /* Real production font metrics must keep footers and the homepage card inside. */
  lv_obj_t *layout_root=lv_screen_active();
@@ -290,17 +291,18 @@ int main(int argc,char **argv) {
  passport_reader.large=false;
  /* A route overlay must coexist with each new app and remain in bounds. */
  fixture_navigation.overlay_until_us=6000000;
- for(unsigned page=PAGE_SPOTIFY;page<=PAGE_READER;page++){
+ for(unsigned page=PAGE_SPOTIFY;page<=PAGE_BATTERY;page++){
   model.page=page;passport_ui_render(&model,86);lv_refr_now(d);
   snprintf(path,sizeof(path),"%s-turn-overlay-%u.ppm",prefix,page);save(path);
  }
  fixture_navigation.overlay_until_us=0;
  puts("Reader text sizes and navigation overlays: PASS");
  /* Switching language must translate controls and retained protocol status. */
- for(unsigned language=0;language<2;language++)for(unsigned page=PAGE_NAVIGATION;page<=PAGE_READER;page++){
+ for(unsigned language=0;language<2;language++)for(unsigned page=PAGE_NAVIGATION;page<=PAGE_BATTERY;page++){
   passport_language_set(language);model.page=page;passport_ui_render(&model,86);lv_refr_now(d);
   const char *expected=page==PAGE_NAVIGATION?(language?"OK: Stop navigation":"确定：停止导航"):
                        page==PAGE_SPOTIFY?(language?"OK: Play/pause":"确定：播放/暂停"):
+                       page==PAGE_BATTERY?(language?"OK: Refresh":"确定:刷新"):
                                           (language?"Up/Down: Pages":"上下：翻页");
   bool found=false;lv_obj_t *root=lv_screen_active();
   for(unsigned i=0;i<lv_obj_get_child_count(root);i++){
@@ -311,6 +313,25 @@ int main(int argc,char **argv) {
   assert(found);snprintf(path,sizeof(path),"%s-localized-%u-%u.ppm",prefix,language,page);save(path);
  }
  puts("Retained feature states and controls follow language selection: PASS");
+
+ /* Battery tool: the page shows the live percentage and cell voltage, and
+  * degrades to placeholders when the gauge does not answer. */
+ passport_language_set(1);passport_config.theme=0;model.page=PAGE_BATTERY;model.reply_page=0;
+ for(unsigned state=0;state<2;state++){
+  if(state)passport_battery_mv_value=-1;
+  passport_ui_render(&model,state?-1:86);lv_refr_now(d);
+  lv_obj_t *root=lv_screen_active();bool soc=false,mv=false,gauge=false;
+  for(unsigned i=0;i<lv_obj_get_child_count(root);i++){
+   lv_obj_t *child=lv_obj_get_child(root,i);if(!lv_obj_check_type(child,&lv_label_class))continue;
+   const char *value=lv_label_get_text(child);
+   if(!strcmp(value,state?"--%":"86%"))soc=true;
+   if(!strcmp(value,state?"-- mV":"4020 mV"))mv=true;
+   if(!strcmp(value,"Gauge: CW2017"))gauge=true;
+  }
+  assert(soc && mv && gauge);
+ }
+ passport_battery_mv_value=4020;
+ puts("Battery tool: SOC/voltage readings and unavailable placeholders render: PASS");
 
 
  /* Every appearance choice is previewed with the production renderer. */

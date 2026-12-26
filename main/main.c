@@ -28,6 +28,7 @@
 #include <unistd.h>
 #endif
 static QueueHandle_t keys;
+int passport_battery_soc_value=-1,passport_battery_mv_value=-1;
 static key_guard_t s_key_guard;
 static bool s_input_ready;
 typedef struct {bsp_btn_t key;bsp_btn_ev_t event;} input_t;
@@ -49,10 +50,10 @@ static void usb_test_poll(const passport_model_t *model){
   line[length]=0;int command=overflow?-1:passport_test_command(line);length=0;overflow=false;
   if(command==0){
    xSemaphoreTake(passport_mutex,portMAX_DELAY);
-   printf("PASSPORT_TEST {\"page\":%u,\"selected\":%u,\"theme\":%u,\"brightness\":%u,\"screen_awake\":%d,\"wifi\":%d,\"wifi_profile\":%u,\"photo_saved\":%d,\"photo_bytes\":%u,\"weather_valid\":%d,\"psi\":%d,\"bus_rows\":%u,\"train_known\":%d,\"train_stale\":%d,\"train_items\":%u,\"train_bytes\":%u,\"weather_bytes\":%u,\"usage_bytes\":%u,\"hermes_bytes\":%u,\"audio\":%d,\"audio_worker\":%d,\"settings_web\":%d,\"pcm_bytes\":%u,\"volume\":%u,\"function\":%u,\"network_busy\":%d,\"voice_phase\":%u,\"voice_bytes\":%u,\"voice_peak\":%u,\"heap\":%u,\"largest\":%u}\n",
+   printf("PASSPORT_TEST {\"page\":%u,\"selected\":%u,\"theme\":%u,\"brightness\":%u,\"screen_awake\":%d,\"wifi\":%d,\"wifi_profile\":%u,\"photo_saved\":%d,\"photo_bytes\":%u,\"weather_valid\":%d,\"psi\":%d,\"bus_rows\":%u,\"train_known\":%d,\"train_stale\":%d,\"train_items\":%u,\"train_bytes\":%u,\"weather_bytes\":%u,\"usage_bytes\":%u,\"hermes_bytes\":%u,\"audio\":%d,\"audio_worker\":%d,\"settings_web\":%d,\"pcm_bytes\":%u,\"volume\":%u,\"function\":%u,\"network_busy\":%d,\"voice_phase\":%u,\"voice_bytes\":%u,\"voice_peak\":%u,\"battery\":%d,\"battery_mv\":%d,\"heap\":%u,\"largest\":%u}\n",
     (unsigned)model->page,model->selected,passport_config.theme,passport_brightness_get(),passport_screen_awake(),passport_connected,passport_wifi_profile_current(),passport_has_avatar,(unsigned)passport_avatar_allocation,(passport_weather[0]>='0'&&passport_weather[0]<='9')||(passport_weather[0]=='-'&&passport_weather[1]>='0'&&passport_weather[1]<='9'),passport_psi_value,passport_bus_rows,passport_train_known,passport_train_stale,passport_train_alerts,(unsigned)(passport_train_text?strlen(passport_train_text):0),
     (unsigned)strlen(passport_weather),(unsigned)strlen(passport_athena),(unsigned)(passport_reply_peek(0)?strlen(passport_reply_peek(0)):0),
-    passport_audio_is_playing(),passport_audio_worker_active(),passport_settings_web_active(),passport_audio_bytes_written(),passport_audio_volume_percent(),passport_function_active(),!passport_network_idle(),passport_voice_phase(),passport_voice_bytes(),passport_voice_peak(),(unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),(unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
+    passport_audio_is_playing(),passport_audio_worker_active(),passport_settings_web_active(),passport_audio_bytes_written(),passport_audio_volume_percent(),passport_function_active(),!passport_network_idle(),passport_voice_phase(),passport_voice_bytes(),passport_voice_peak(),passport_battery_soc_value,passport_battery_mv_value,(unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),(unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
    xSemaphoreGive(passport_mutex);
   }else if(command==14 || command==15){
    printf("PASSPORT_TEST opus-probe=%d\n",passport_muse_speech_probe_request(command==14?24576:14336));
@@ -91,7 +92,7 @@ void app_main(void) {
  bool usb_test_ready=usb_driver && flags>=0 && fcntl(STDIN_FILENO,F_SETFL,flags|O_NONBLOCK)==0;
  puts(usb_test_ready?"PASSPORT_TEST ready":"PASSPORT_TEST unavailable");
 #endif
- passport_model_t model={0};int tick=0,battery=-1;time_t displayed_minute=(time_t)-1;
+ passport_model_t model={0};int tick=0;time_t displayed_minute=(time_t)-1;
  passport_screensaver_t saver;passport_screensaver_init(&saver,esp_timer_get_time());
  int64_t wake_ignore_until=0;
  for(;;) {
@@ -143,6 +144,10 @@ void app_main(void) {
     passport_voice_press(model.page==PAGE_MUSE);changed=true;
    }else if(model.page==PAGE_RADIO && input.event==BSP_BTN_LONG && input.key!=BSP_BTN_OK) {
     passport_audio_volume(input.key==BSP_BTN_UP?10:-10);
+   }else if(model.page==PAGE_BATTERY && input.event==BSP_BTN_CLICK && input.key==BSP_BTN_OK){
+    passport_battery_soc_value=bsp_battery_soc();
+    passport_battery_mv_value=bsp_battery_mv();
+    changed=true;
    } else {
     if(input.key==BSP_BTN_DOWN && input.event==BSP_BTN_LONG &&
        (model.page==PAGE_HOME || model.page==PAGE_SETTINGS))passport_open_setup();
@@ -162,6 +167,10 @@ void app_main(void) {
      passport_bus_navigate(&model,input.key,stops,pages);
     }else passport_navigate(&model,input.key,input.event==BSP_BTN_LONG);
     if(previous!=model.page){model.volume_mode=false;passport_function_select(model.page);}
+    if(model.page==PAGE_BATTERY && previous!=PAGE_BATTERY){
+     passport_battery_soc_value=bsp_battery_soc();
+     passport_battery_mv_value=bsp_battery_mv();
+    }
     if(model.page==PAGE_SETTINGS && previous!=PAGE_SETTINGS){
      unsigned current=passport_wifi_profile_current(),count=passport_wifi_profile_count();model.wifi_profile=current<count?current:0;
     }
@@ -201,7 +210,14 @@ void app_main(void) {
    passport_screen_awake_set(false);
    bsp_display_backlight(0);
   }
-  if(tick++%120==0 && !saver.asleep){battery=bsp_battery_soc();changed=true;}
+  {int phase=tick++;
+   /* The battery tool samples the gauge every ~2 s; every other screen keeps
+    * the gentle 30 s reading used for the header percentage. */
+   if(!saver.asleep && (phase%120==0 || (model.page==PAGE_BATTERY && phase%8==0))){
+    passport_battery_soc_value=bsp_battery_soc();
+    passport_battery_mv_value=bsp_battery_mv();
+    changed=true;
+   }}
   if(model.page==PAGE_HOME && !saver.asleep){time_t minute=time(NULL)/60;if(minute!=displayed_minute){displayed_minute=minute;changed=true;}}
   if(!saver.asleep && (changed || tick%20==0)){
    if(model.page==PAGE_BUS)passport_bus_request(model.bus_stop,model.reply_page);
@@ -209,7 +225,7 @@ void app_main(void) {
   }
   if(!saver.asleep && (changed || passport_dirty || tick%240==0)) {
    xSemaphoreTake(passport_mutex,portMAX_DELAY);
-   if(bsp_lvgl_lock(1000)){passport_ui_render(&model,battery);bsp_lvgl_unlock();passport_dirty=false;}
+   if(bsp_lvgl_lock(1000)){passport_ui_render(&model,passport_battery_soc_value);bsp_lvgl_unlock();passport_dirty=false;}
    xSemaphoreGive(passport_mutex);
   }
  }

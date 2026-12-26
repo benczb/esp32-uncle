@@ -21,8 +21,8 @@ static const lv_font_t *ui_font(void){
  if(!initialized){english=lv_font_montserrat_16;english.fallback=&passport_font_16;initialized=true;}
  return passport_language_get()?&english:&passport_font_16;
 }
-static const char *titles_zh[]={"随身护照","应用目录","个人名片","AI 用量","Hermes 助手","Muse 助手","城市收音机","本地天气","巴士到站","Wi-Fi 设置","列车警报","外观","设置","亮度","语言","导航","Spotify","阅读"};
-static const char *titles_en[]={"Pocket Passport","Menu","Profile card","AI Usage","Hermes","Muse","SG/MY radio","Weather","Bus arrivals","Wi-Fi","Train alerts","Appearance","Settings","Brightness","Language","Navigation","Spotify","Books"};
+static const char *titles_zh[]={"随身护照","应用目录","个人名片","AI 用量","Hermes 助手","Muse 助手","城市收音机","本地天气","巴士到站","Wi-Fi 设置","列车警报","外观","设置","亮度","语言","导航","Spotify","阅读","电量"};
+static const char *titles_en[]={"Pocket Passport","Menu","Profile card","AI Usage","Hermes","Muse","SG/MY radio","Weather","Bus arrivals","Wi-Fi","Train alerts","Appearance","Settings","Brightness","Language","Navigation","Spotify","Books","Battery"};
 static lv_obj_t *box(int x,int y,int w,int h) {
  lv_obj_t *o=lv_obj_create(screen); lv_obj_remove_style_all(o);
  lv_obj_set_pos(o,x,y);lv_obj_set_size(o,w,h);
@@ -347,6 +347,25 @@ void passport_ui_render(const passport_model_t *m,int battery) {
   hint(22,218,198,T("来源:Open-Meteo\n室外天气 · 非机内传感器","Open-Meteo\nOutdoor weather"));
   hint(22,266,198,T("确定:刷新","OK: Refresh"));
   hint(22,290,198,T("长按确定:返回菜单","Hold OK: Back to Menu"));
+ } else if(m->page==PAGE_BATTERY) {
+  /* Local CW2017 gauge: header shows the same SOC; this page adds the level
+   * bar, the cell voltage and an explicit refresh, with no network work. */
+  char level[32],voltage[32];
+  if(battery<0)snprintf(level,sizeof(level),"--%%");else snprintf(level,sizeof(level),"%d%%",battery);
+  if(passport_battery_mv_value<0)snprintf(voltage,sizeof(voltage),"-- mV");else snprintf(voltage,sizeof(voltage),"%d mV",passport_battery_mv_value);
+  const unsigned units=10;unsigned filled=passport_battery_fill(battery,units);
+  box(52,54,118,60);
+  lv_obj_t *terminal=box(171,72,10,24);lv_obj_set_style_border_width(terminal,0,0);lv_obj_set_style_bg_color(terminal,lv_color_hex(edge),0);
+  for(unsigned i=0;i<filled;i++){
+   lv_obj_t *unit=box(58+(int)i*11,60,9,48);
+   lv_obj_set_style_border_width(unit,0,0);lv_obj_set_style_bg_color(unit,lv_color_hex(accent),0);
+  }
+  lv_obj_t *reading=text(52,126,132,level);
+  if(battery>=0 && battery<20)lv_obj_set_style_text_color(reading,lv_color_hex(theme==1?0xffffff:0xffa789),0);
+  text(52,164,132,voltage);
+  text(22,200,196,T("电量计: CW2017","Gauge: CW2017"));
+  hint(22,262,198,T("确定:刷新","OK: Refresh"));
+  hint(22,286,198,T("长按确定:返回菜单","Hold OK: Back to Menu"));
  }
  /* Language changes replace differently sized labels; repaint the full root. */
  lv_obj_invalidate(screen);

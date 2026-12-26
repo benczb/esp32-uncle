@@ -22,5 +22,7 @@ int main(void){
  assert(!passport_screensaver_poll_timeout(&saver,10000000,false,90000000));
  assert(passport_screensaver_poll_timeout(&saver,90000000,false,90000000));
  assert(passport_service_allowed(PAGE_SPOTIFY,PAGE_SPOTIFY));assert(!passport_service_allowed(PAGE_READER,PAGE_SPOTIFY));
+ assert(passport_service_allowed(PAGE_BATTERY,PAGE_BATTERY));assert(!passport_service_allowed(PAGE_READER,PAGE_BATTERY));
+ assert(!passport_screensaver_keep_awake(PAGE_BATTERY,false,true));
  puts("Komoot packet bounds/UTF-8, reader timeout and service isolation: PASS");
 }

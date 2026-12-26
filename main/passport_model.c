@@ -17,7 +17,7 @@ bool passport_relay_pcm_frame_valid(const uint8_t *frame,size_t bytes,uint32_t g
  return received==generation;
 }
 static const passport_page_t apps[] = { PAGE_BUS, PAGE_TRAIN, PAGE_ATHENA, PAGE_HERMES,
- PAGE_MUSE, PAGE_CARD, PAGE_RADIO, PAGE_WEATHER, PAGE_NAVIGATION, PAGE_SPOTIFY, PAGE_READER };
+ PAGE_MUSE, PAGE_CARD, PAGE_RADIO, PAGE_WEATHER, PAGE_NAVIGATION, PAGE_SPOTIFY, PAGE_READER, PAGE_BATTERY };
 /* Settings is appended by policy, never interleaved with feature apps. */
 _Static_assert(sizeof(apps)/sizeof(apps[0])+1==PASSPORT_APP_COUNT,"Update the directory count when adding an app");
 passport_page_t passport_app_page(unsigned index){
@@ -54,7 +54,7 @@ void passport_navigate(passport_model_t *m, unsigned key, bool hold) {
   else if(key == 1) m->station++;
   else if(key == 2) m->playing = !m->playing;
  } else if(m->page == PAGE_TRAIN || m->page == PAGE_HERMES || m->page == PAGE_MUSE){if(key==0 && m->reply_page)m->reply_page--;else if(key==1 && m->reply_page<32767)m->reply_page++;}
- else if(m->page == PAGE_CARD) {m->reply_page=(m->reply_page+1)%PASSPORT_CARD_VIEWS;} else { if(key == 0 && m->reply_page) m->reply_page--;
+ else if(m->page == PAGE_CARD) {m->reply_page=(m->reply_page+1)%PASSPORT_CARD_VIEWS;} else if(m->page == PAGE_BATTERY) { /* Local gauge: OK refresh runs in the app loop. */ } else { if(key == 0 && m->reply_page) m->reply_page--;
  else if(key == 1 && m->reply_page < 63) m->reply_page++; }
 }
 size_t passport_utf8_prefix(const char *text, size_t limit) {
@@ -97,7 +97,7 @@ bool passport_resolve_profile_password(char *out,size_t cap,const char *stored,c
 }
 
 bool passport_service_allowed(passport_page_t active,passport_page_t requested){
- if((unsigned)active>PAGE_READER || (unsigned)requested>PAGE_READER)return false;
+ if((unsigned)active>PAGE_BATTERY || (unsigned)requested>PAGE_BATTERY)return false;
  if(requested==PAGE_WEATHER)return true;
  if(requested==PAGE_APPS || requested==PAGE_CARD)return false;
  return active==requested;
@@ -119,6 +119,12 @@ bool passport_web_required(passport_page_t page,bool setup_ap,bool relay_active)
  if(page==PAGE_HOME)return setup_ap;
  if(page==PAGE_APPS || page==PAGE_RADIO || page==PAGE_PREFERENCES)return relay_active;
  return passport_browser_relay_page(page);
+}
+
+unsigned passport_battery_fill(int soc,unsigned units){
+ if(soc<0 || !units)return 0;
+ if(soc>100)soc=100;
+ return (unsigned)soc*units/100;
 }
 
 bool passport_assistant_volume_key(passport_model_t *m,unsigned key,bool hold,int *delta){
