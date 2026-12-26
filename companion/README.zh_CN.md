@@ -128,19 +128,35 @@ python3 tests/test_passport_settings.py
 此前参考的 [Bus Aunty Mini](https://github.com/awesomelionel/bus-aunty-mini)
 及其 MIT 版权声明继续保留。
 
-## 可选 Android 手机转发
+## Cloudflare Tunnel（无需 Tailscale）
 
-如需手机浏览器通过 Tailscale 转发 Hermes、用量与广播请求，请明确监听两个接口，并启用可选 CORS：
+桥接服务只监听回环地址，通过 Cloudflare Tunnel 发布为 HTTPS 主机名，设备在外出时（例如手机热点）无需 Tailscale 也可使用：
 
 ```bash
-python3 companion/start_local.py --bind <电脑局域网IP> \
-  --bind <电脑TailscaleIP> --phone-relay \
+cloudflared tunnel run --token-file /path/to/passport-tunnel-token
+```
+
+将隧道公共主机名指向 `http://127.0.0.1:4188`（默认兜底规则为 `http_status:404`）。
+随后在设备手机设置页把服务地址改为 `https://<你的主机名>`，访问令牌保持不变。
+固件同时接受 `http://` 与 `https://` 桥接地址，并使用 ESP-IDF 证书包校验 TLS。
+在家 Wi-Fi 下仍可用已保存的 `bridge_lan_url` 直连局域网地址。
+隧道令牌文件须保持私密；所有数据接口仍需 Bearer 令牌，公网主机名不会暴露未认证 API。
+Muse 仍使用官方 Muse AI 蓝牙连接，不走此桥接。
+
+## 可选 Android 手机转发
+
+如需手机浏览器通过私有接口或 Cloudflare Tunnel 主机名转发 Hermes、用量与广播请求，请启用可选 CORS：
+
+```bash
+python3 companion/start_local.py --bind 127.0.0.1 --phone-relay \
+  --hermes-url http://127.0.0.1:8642/v1 \
   --hermes-env /path/to/hermes/.env
 ```
 
-CORS 仅接受设备设置页的 HTTP、RFC1918 私有 IPv4 字面地址来源。
+仅通过隧道访问时请监听 `127.0.0.1` 并由 cloudflared 转发；否则用
+`--bind <ip>` 明确监听局域网/Tailscale 接口。CORS 仅接受设备设置页的 HTTP、RFC1918 私有 IPv4 字面地址来源。
 所有数据接口仍须 Bearer 验证；OPTIONS 仅处理预检，不使用 Cookie。
-不要监听公网接口或进行公网端口转发。Tailscale 访问规则须允许手机访问 TCP 4188。
+不要进行公网端口转发，只暴露隧道。若仍保留 Tailscale，其访问规则须允许手机访问 TCP 4188。
 Android 热点客户端不会自动共享手机 VPN；由手机浏览器请求桥接，再通过热点局域网
 将回复和 PCM 音频发回设备。点击设置页的**连接手机转发**启用用量和广播，
 Hermes 消息使用转发复选框。请保持页面在前台、手机保持唤醒；八秒无心跳时停止设备播放。浏览器限制与真实 Android 行为仍需设备验收。

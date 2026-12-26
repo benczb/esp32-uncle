@@ -12,6 +12,7 @@
 #include "bsp_audio.h"
 #include "bsp_display.h"
 #include "esp_event.h"
+#include "esp_crt_bundle.h"
 #include "esp_http_client.h"
 #include "esp_http_server.h"
 #include "esp_log.h"
@@ -397,14 +398,14 @@ static esp_err_t config_post(httpd_req_t *r) {
  cJSON *t=cJSON_GetObjectItemCaseSensitive(j,"theme");if(t){if(!cJSON_IsNumber(t)||t->valuedouble<0||t->valuedouble>2||t->valuedouble!=t->valueint)valid=false;else next.theme=t->valueint;}
  const char *cities[]={"singapore","johor-bahru","kuala-lumpur","penang"};bool city_ok=false;
  for(unsigned i=0;i<4;i++)if(!strcmp(next.city,cities[i]))city_ok=true;
- valid=valid && city_ok && (!next.bridge[0] || !strncmp(next.bridge,"http://",7));
+ valid=valid && city_ok && (!next.bridge[0] || (!strncmp(next.bridge,"http://",7) || !strncmp(next.bridge,"https://",8)));
  if(valid && chosen_profile<passport_wifi_profile_count() && cJSON_IsString(entered_password) && entered_password->valuestring[0]){
   valid=store && nvs_set_str(store,wifi_password_key(chosen_profile),next.password)==ESP_OK;
  }
  if(valid && store && nvs_set_str(store,"lta_api_key",next_lta)==ESP_OK && nvs_set_str(store,"qr_url",next_qr)==ESP_OK && nvs_set_u8(store,"language",next_language)==ESP_OK && nvs_set_blob(store,"config",&next,sizeof(next))==ESP_OK && nvs_set_blob(store,"haze",&next_haze,sizeof(next_haze))==ESP_OK && nvs_set_blob(store,"bus",&next_bus,sizeof(next_bus))==ESP_OK && nvs_commit(store)==ESP_OK){if(chosen_profile<passport_wifi_profile_count() && cJSON_IsString(entered_password) && entered_password->valuestring[0])snprintf(wifi_password_override[chosen_profile],sizeof(wifi_password_override[chosen_profile]),"%s",next.password);passport_language_set(next_language);localize_cached_status();snprintf(passport_qr_url,sizeof(passport_qr_url),"%s",next_qr);passport_weather[0]=passport_athena[0]=0;passport_config=next;passport_photo_invalidate();snprintf(lta_account_key,sizeof(lta_account_key),"%s",next_lta);atomic_store(&wifi_current,wifi_profile_for_ssid(next.ssid));haze_location=next_haze;bus_config=next_bus;passport_bus_stop_count=next_bus.count;passport_bus_rows=0;passport_bus_pages=1;atomic_fetch_add(&bus_generation,1);passport_psi_value=-1;strcpy(passport_haze_status,T("正在更新","Updating"));passport_dirty=true;}
  else valid=false;
  unlock();cJSON_Delete(j);
- if(!valid)return fail(r,"400 Bad Request","{\"error\":\"资料无效或保存失败。地址需为局域网 http:// 地址\"}");
+ if(!valid)return fail(r,"400 Bad Request","{\"error\":\"资料无效或保存失败。地址需为 http:// 或 https:// 地址\"}");
  return json_send(r,"{\"ok\":true}");
 }
 static esp_err_t clock_post(httpd_req_t *r){
@@ -611,7 +612,7 @@ static cJSON *bridge_request(const char *path,const char *post) {
  char url[256],token[110];bool connected;
  lock();snprintf(url,sizeof(url),"%s%s",bridge_base(),path);snprintf(token,sizeof(token),"Bearer %s",passport_config.token);connected=passport_connected && bridge_base()[0];unlock();
  if(!connected)return NULL;
- esp_http_client_config_t cfg={.url=url,.timeout_ms=3500,.buffer_size=1024,.keep_alive_enable=false};
+ esp_http_client_config_t cfg={.url=url,.timeout_ms=3500,.buffer_size=1024,.keep_alive_enable=false,.crt_bundle_attach=esp_crt_bundle_attach};
  esp_http_client_handle_t h=esp_http_client_init(&cfg);if(!h)return NULL;
  esp_http_client_set_header(h,"Authorization",token);
  if(post){esp_http_client_set_method(h,HTTP_METHOD_POST);esp_http_client_set_header(h,"Content-Type","application/json");}
@@ -1151,7 +1152,7 @@ static void audio_worker(void *unused) {
   if(atomic_load(&reply_audio))snprintf(url,sizeof(url),"%s/v1/speech/hermes?id=%s",bridge_base(),speech_id);
   else snprintf(url,sizeof(url),"%s/v1/radio?station=%u",bridge_base(),station);
   snprintf(token,sizeof(token),"Bearer %s",passport_config.token);unlock();
-  esp_http_client_config_t cfg={.url=url,.timeout_ms=5000,.buffer_size=1024};
+  esp_http_client_config_t cfg={.url=url,.timeout_ms=5000,.buffer_size=1024,.crt_bundle_attach=esp_crt_bundle_attach};
   esp_http_client_handle_t h=esp_http_client_init(&cfg);bool success=false;
   if(h){esp_http_client_set_header(h,"Authorization",token);
    if(esp_http_client_open(h,0)==ESP_OK && esp_http_client_fetch_headers(h)>=0 && esp_http_client_get_status_code(h)==200){

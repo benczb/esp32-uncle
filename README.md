@@ -403,16 +403,27 @@ You can use either provider without connecting the other.
 
 ### 6. Use the bridge outside your home
 
-Turn on Android **Phone Hotspot** and **Tailscale**, and connect the Passport to
-Phone Hotspot. The phone's Tailscale connection does **not** automatically give
-hotspot clients access to your private computer.
+**Preferred route - Cloudflare Tunnel.** Run the companion bound to
+`127.0.0.1` and expose it as an HTTPS hostname with cloudflared (for example
+`passport.almosthuman.dev` -> `http://127.0.0.1:4188`). On the Passport settings
+page enter `https://<your-hostname>` as the **Service URL** and keep the same
+bridge **Service access token**. The firmware accepts both `http://` and
+`https://` bridge URLs and verifies TLS with the ESP-IDF certificate bundle.
+This works on any Wi-Fi, including a phone hotspot, with no Tailscale. See the
+[companion instructions](companion/README.md#cloudflare-tunnel-no-tailscale-required)
+for the cloudflared command and ingress rule.
 
-On the phone settings page, enter the computer's **Tailscale service URL**
-(`http://<computer-Tailscale-IP>:4188`) and re-enter the bridge **Service access
-token**. Click **Connect phone relay**, and keep the page in the foreground and
-the phone awake. For Hermes text, choose the phone-relay option and open
-**Hermes** on the Passport before sending. Some Android browsers restrict local
-network requests; use the error shown on the page if it cannot connect.
+**Fallback - Android phone relay.** Turn on Android **Phone Hotspot** and
+connect the Passport to Phone Hotspot. The phone's Tailscale connection (if you
+still use it) does **not** automatically give hotspot clients access to your
+private computer.
+
+On the phone settings page, enter the computer's service URL (LAN, Tailscale or
+the tunnel hostname) and re-enter the bridge **Service access token**. Click
+**Connect phone relay**, and keep the page in the foreground and the phone
+awake. For Hermes text, choose the phone-relay option and open **Hermes** on the
+Passport before sending. Some Android browsers restrict local network requests;
+use the error shown on the page if it cannot connect.
 
 For microphone input, open **Hermes**, hold **Down**, wait for **Recording**, then
 speak and release Down to submit. Hold OK to leave and cancel an unfinished
@@ -426,9 +437,9 @@ Returning Home or opening Profile Card, Weather, Bus or Muse ends the browser
 relay. Reconnect from Settings for another session. Muse uses its separate
 Android Bluetooth companion connection.
 
-For account sign-in, the page uses the **Computer Tailscale service URL** when
-filled, otherwise the regular Service URL. Clear an old Tailscale address if you
-intend to use the LAN address instead. Account sign-in needs Internet, so leave
+For account sign-in, the page uses the **Computer service URL** when filled,
+otherwise the regular Service URL. Clear an old LAN or Tailscale address if you
+intend to use another endpoint. Account sign-in needs Internet, so leave
 the Internet-free `Pocket-Passport` setup Wi-Fi and use your normal network when
 completing official authorization.
 

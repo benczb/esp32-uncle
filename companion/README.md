@@ -149,23 +149,48 @@ This project is independent and is not endorsed by LTA. Arrival estimates may ch
 The existing [Bus Aunty Mini](https://github.com/awesomelionel/bus-aunty-mini)
 reference and its MIT copyright notice remain credited for earlier work.
 
-## Optional Android phone relay
+## Cloudflare Tunnel (no Tailscale required)
 
-To accept Hermes, usage and radio requests from the phone browser through Tailscale, bind
-both explicit interfaces and enable the opt-in CORS policy:
+The bridge stays bound to loopback and is published as an HTTPS hostname through
+a Cloudflare Tunnel, so the Passport works away from home (for example on a
+phone hotspot) without Tailscale:
 
 ```bash
-python3 companion/start_local.py --bind <computer-LAN-IP> \
-  --bind <computer-Tailscale-IP> --phone-relay \
+cloudflared tunnel run --token-file /path/to/passport-tunnel-token
+```
+
+Point the tunnel's public hostname at `http://127.0.0.1:4188` (the default
+ingress catch-all is `http_status:404`). Then set the device's bridge address in
+its phone settings page to `https://<your-hostname>` and keep the same bridge
+access token. The device firmware accepts both `http://` and `https://` bridge
+URLs and verifies TLS against the ESP-IDF certificate bundle. On Home Wi-Fi the
+saved `bridge_lan_url` can still send traffic directly to the LAN address.
+Keep the tunnel token file private; the bearer token is still required for every
+data route, so the public hostname never exposes an unauthenticated API.
+Muse remains the official Muse AI app over Bluetooth and does not use this
+bridge.
+
+## Optional Android phone relay
+
+To accept Hermes, usage and radio requests from the phone browser through a
+private interface or the Cloudflare Tunnel hostname, enable the opt-in CORS
+policy:
+
+```bash
+python3 companion/start_local.py --bind 127.0.0.1 --phone-relay \
+  --hermes-url http://127.0.0.1:8642/v1 \
   --hermes-env /path/to/hermes/.env
 ```
 
-CORS accepts HTTP origins with literal RFC1918 private IPv4 addresses (the device
-settings page). Bearer authentication is still required for all data routes;
-OPTIONS only answers the preflight. No cookies are used. Do not use a public
-interface or enable Internet port forwarding. Tailscale access rules must allow
-the phone to reach TCP 4188. Android hotspot clients do not automatically share
-the phone VPN; the browser performs bridge requests and forwards replies/PCM over the hotspot LAN.
+When the bridge is only reachable through the tunnel, bind `127.0.0.1` and let
+cloudflared forward to it. Otherwise bind explicit LAN/Tailscale interfaces
+with `--bind <ip>`. CORS accepts HTTP origins with literal RFC1918 private IPv4
+addresses (the device settings page). Bearer authentication is still required
+for all data routes; OPTIONS only answers the preflight. No cookies are used.
+Do not enable Internet port forwarding; expose only the tunnel. If you keep
+Tailscale, its access rules must allow the phone to reach TCP 4188. Android
+hotspot clients do not automatically share the phone VPN; the browser performs
+bridge requests and forwards replies/PCM over the hotspot LAN.
 Choose **Connect phone relay** on the device settings page for usage and radio;
 Hermes messages use the relay checkbox. Keep the page in the foreground and
 phone awake. Radio stops if the device misses eight seconds of heartbeats. Browser restrictions and

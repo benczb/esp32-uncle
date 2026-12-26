@@ -3,6 +3,7 @@
 #include "passport_i18n.h"
 #include "bsp_audio.h"
 #include "esp_http_client.h"
+#include "esp_crt_bundle.h"
 #include "esp_timer.h"
 #include "esp_wifi.h"
 #include "freertos/task.h"
@@ -92,7 +93,7 @@ static int post(const char *path,const void *body,size_t length,const char *type
  if(passport_phone_relay_active())return relay_post(path,body,length,type,reply,cap);
  char url[320],token[110];
  if(!passport_bridge_snapshot(path,url,sizeof(url),token,sizeof(token)))return 0;
- esp_http_client_config_t cfg={.url=url,.timeout_ms=1500,.buffer_size=512,.keep_alive_enable=false};
+ esp_http_client_config_t cfg={.url=url,.timeout_ms=1500,.buffer_size=512,.keep_alive_enable=false,.crt_bundle_attach=esp_crt_bundle_attach};
  esp_http_client_handle_t h=esp_http_client_init(&cfg);if(!h)return 0;
  esp_http_client_set_method(h,HTTP_METHOD_POST);esp_http_client_set_header(h,"Authorization",token);
  esp_http_client_set_header(h,"Content-Type",type);int status=0;

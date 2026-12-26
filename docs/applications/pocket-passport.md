@@ -250,17 +250,26 @@ Weather caches for ten minutes, PSI for five minutes and bus data for one minute
 failed refreshes are marked stale. PSI location is saved, not continuously tracked:
 update the region/coordinates after moving. Malaysia has no NEA PSI coverage.
 
-Android Tailscale does not automatically route hotspot clients through its VPN.
-For Hermes, open the device's settings page **on the phone**, check
-the phone Tailscale relay option, enter the computer's Tailscale bridge URL and its
-access token, and send a message. Keep the page open until the reply reaches the
-device. The token must be entered for this page session; saved secrets are never
-read back. The phone browser must be included in Tailscale's VPN routing.
-Browser local-network/CORS restrictions can prevent this flow; real Android
-acceptance remains pending. A relay error is shown on the phone and device.
+For Hermes away from home, the preferred route is a Cloudflare Tunnel: bind the
+companion to `127.0.0.1`, expose it as an HTTPS hostname (for example
+`passport.almosthuman.dev`) and enter `https://<hostname>` with the bridge access
+token in the device settings page. The firmware accepts both `http://` and
+`https://` bridge URLs and verifies TLS with the ESP-IDF certificate bundle. On
+Home Wi-Fi a saved `bridge_lan_url` still uses the direct LAN address. See the
+companion instructions for the cloudflared command and ingress rule. Tailscale is
+no longer required.
 
-The bridge must listen on its Tailscale address with `--phone-relay`; see the
-companion instructions. It remains private to the LAN/tailnet. The home computer
+Android Tailscale also does not automatically route hotspot clients through its
+VPN, so the optional phone relay is a fallback: open the device's settings page
+**on the phone**, check the relay option, enter the computer's bridge URL (LAN,
+Tailscale or the tunnel hostname) and its access token, and send a message. Keep
+the page open until the reply reaches the device. The token must be entered for
+this page session; saved secrets are never read back. Browser local-network/CORS
+restrictions can prevent this flow; real Android acceptance remains pending. A
+relay error is shown on the phone and device.
+
+The bridge must run with `--phone-relay` for that fallback; see the companion
+instructions. It remains authenticated by its bearer token. The home computer
 must stay awake. For AI Usage and radio, choose **Connect phone relay** on the
 phone page after entering the bridge URL and token. Keep the page in the foreground
 and the phone awake. Usage refreshes every 30 seconds; radio follows the Passport
